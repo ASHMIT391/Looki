@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOOKI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:#0f172a;
+    color:white;
+}
+
+/* ========================================= */
+
+.navbar{
+    width:100%;
+    height:72px;
+    background:#111827;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 30px;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.logo-box{
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#2563eb,#00d4ff);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:900;
+    font-size:20px;
+}
+
+.logo h1{
+    font-size:28px;
+    font-weight:900;
+}
+
+/* ========================================= */
+
+.hero{
+    width:100%;
+    min-height:300px;
+    background:
+    linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.7)),
+    url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1600&auto=format&fit=crop');
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    align-items:center;
+    padding:50px;
+}
+
+.hero h1{
+    font-size:72px;
+    font-weight:900;
+}
+
+.hero p{
+    margin-top:14px;
+    max-width:700px;
+    color:#cbd5e1;
+    line-height:1.8;
+}
+
+/* ========================================= */
+
+.main{
+    padding:40px;
+}
+
+.section-title{
+    font-size:36px;
+    font-weight:900;
+    margin-bottom:30px;
+}
+
+/* ========================================= */
+
+.games-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:24px;
+}
+
+.game-card{
+    background:#111827;
+    border-radius:20px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.05);
+    transition:0.3s;
+}
+
+.game-card:hover{
+    transform:translateY(-5px);
+}
+
+.game-card img{
+    width:100%;
+    aspect-ratio:1/1;
+    object-fit:cover;
+}
+
+.game-content{
+    padding:16px;
+}
+
+.game-title{
+    font-size:20px;
+    font-weight:800;
+    margin-bottom:10px;
+}
+
+.game-description{
+    color:#94a3b8;
+    line-height:1.6;
+    font-size:14px;
+    height:45px;
+    overflow:hidden;
+}
+
+.play-btn{
+    width:100%;
+    height:48px;
+    border:none;
+    border-radius:14px;
+    background:#00b06f;
+    color:white;
+    font-weight:800;
+    cursor:pointer;
+    margin-top:16px;
+}
+
+/* ========================================= */
+
+.empty{
+    text-align:center;
+    padding:100px 20px;
+}
+
+.empty h2{
+    font-size:42px;
+    margin-bottom:14px;
+}
+
+.empty p{
+    color:#94a3b8;
+}
+
+/* ========================================= */
+
+@media(max-width:700px){
+
+    .hero{
+        padding:30px;
+    }
+
+    .hero h1{
+        font-size:46px;
+    }
+
+    .main{
+        padding:20px;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<!-- ========================================= -->
+<!-- NAVBAR -->
+<!-- ========================================= -->
+
+<div class="navbar">
+
+    <div class="logo">
+
+        <div class="logo-box">
+            L
+        </div>
+
+        <h1>LOOKI</h1>
+
+    </div>
+
+</div>
+
+<!-- ========================================= -->
+<!-- HERO -->
+<!-- ========================================= -->
+
+<div class="hero">
+
+    <div>
+
+        <h1>LOOKI</h1>
+
+        <p>
+            Play amazing games instantly in your browser.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ========================================= -->
+<!-- MAIN -->
+<!-- ========================================= -->
+
+<div class="main">
+
+    <div class="section-title">
+        Games
+    </div>
+
+    <div class="empty" id="emptyBox">
+
+        <h2>No Games Yet</h2>
+
+        <p>
+            No games uploaded by admin.
+        </p>
+
+    </div>
+
+    <div class="games-grid" id="gamesGrid"></div>
+
+</div>
+
+<!-- ========================================= -->
+<!-- FIREBASE -->
+<!-- ========================================= -->
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import {
+    getDatabase,
+    ref,
+    onValue
+}
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+/* ========================================= */
+/* FIREBASE */
+/* ========================================= */
+
+const firebaseConfig = {
+
+    apiKey: "AIzaSyApNAbpEzQJsPfQBxGiZ5KtJacuu95Pofc",
+
+    authDomain: "dhnbvhnb-a1cad.firebaseapp.com",
+
+    databaseURL: "https://dhnbvhnb-a1cad-default-rtdb.firebaseio.com",
+
+    projectId: "dhnbvhnb-a1cad",
+
+    storageBucket: "dhnbvhnb-a1cad.firebasestorage.app",
+
+    messagingSenderId: "958074237158",
+
+    appId: "1:958074237158:web:357a79dd34d3a02d680b27",
+
+    measurementId: "G-MP2YDHD0YD"
+
+};
+
+const app = initializeApp(firebaseConfig);
+
+const db = getDatabase(app);
+
+/* ========================================= */
+/* ELEMENTS */
+/* ========================================= */
+
+const gamesGrid =
+    document.getElementById("gamesGrid");
+
+const emptyBox =
+    document.getElementById("emptyBox");
+
+/* ========================================= */
+/* LOAD GAMES */
+/* ========================================= */
+
+onValue(ref(db,"games"),snapshot=>{
+
+    const games =
+        snapshot.val();
+
+    gamesGrid.innerHTML = "";
+
+    if(!games){
+
+        emptyBox.style.display = "block";
+
+        return;
+
+    }
+
+    emptyBox.style.display = "none";
+
+    Object.keys(games).forEach(key=>{
+
+        const game =
+            games[key];
+
+        const card =
+            document.createElement("div");
+
+        card.className =
+            "game-card";
+
+        card.innerHTML = `
+
+            <img src="${game.thumbnail}">
+
+            <div class="game-content">
+
+                <div class="game-title">
+                    ${game.name}
+                </div>
+
+                <div class="game-description">
+                    ${game.description}
+                </div>
+
+                <button class="play-btn">
+                    Play
+                </button>
+
+            </div>
+
+        `;
+
+        card.querySelector(".play-btn")
+        .onclick = ()=>{
+
+            const newWindow =
+                window.open();
+
+            newWindow.document.open();
+
+            newWindow.document.write(
+                game.htmlCode
+            );
+
+            newWindow.document.close();
+
+        };
+
+        gamesGrid.appendChild(card);
+
+    });
+
+});
+
+</script>
+</body>
+</html>
