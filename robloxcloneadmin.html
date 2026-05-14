@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LOOKI Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:#0f172a;
+    color:white;
+    padding:30px;
+}
+
+/* ====================================== */
+
+.title{
+    font-size:48px;
+    font-weight:900;
+    margin-bottom:40px;
+}
+
+/* ====================================== */
+
+.panel{
+    width:100%;
+    background:#111827;
+    border-radius:28px;
+    padding:30px;
+    border:1px solid rgba(255,255,255,0.05);
+    margin-bottom:40px;
+}
+
+.panel h2{
+    font-size:32px;
+    margin-bottom:25px;
+}
+
+/* ====================================== */
+
+.input{
+    width:100%;
+    height:58px;
+    background:#0b1220;
+    border:none;
+    border-radius:16px;
+    padding:0 18px;
+    color:white;
+    margin-bottom:18px;
+    font-size:15px;
+}
+
+.textarea{
+    width:100%;
+    min-height:300px;
+    background:#0b1220;
+    border:none;
+    border-radius:16px;
+    padding:18px;
+    color:white;
+    margin-bottom:18px;
+    resize:vertical;
+    font-family:monospace;
+}
+
+/* ====================================== */
+
+.btn{
+    width:100%;
+    height:58px;
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(135deg,#2563eb,#00d4ff);
+    color:white;
+    font-weight:800;
+    cursor:pointer;
+    font-size:16px;
+}
+
+/* ====================================== */
+
+.games-list{
+    display:grid;
+    gap:24px;
+}
+
+/* ====================================== */
+
+.game-box{
+    background:#111827;
+    border-radius:24px;
+    padding:20px;
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.game-box img{
+    width:120px;
+    height:120px;
+    object-fit:cover;
+    border-radius:18px;
+    margin-bottom:16px;
+}
+
+.game-box h3{
+    font-size:28px;
+    margin-bottom:10px;
+}
+
+.game-box p{
+    color:#94a3b8;
+    line-height:1.7;
+    margin-bottom:20px;
+}
+
+/* ====================================== */
+
+.action-row{
+    display:flex;
+    gap:12px;
+}
+
+.edit-btn,
+.delete-btn{
+    flex:1;
+    height:48px;
+    border:none;
+    border-radius:14px;
+    color:white;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.edit-btn{
+    background:#2563eb;
+}
+
+.delete-btn{
+    background:#ef4444;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ====================================== -->
+<!-- TITLE -->
+<!-- ====================================== -->
+
+<div class="title">
+    LOOKI Admin
+</div>
+
+<!-- ====================================== -->
+<!-- PANEL -->
+<!-- ====================================== -->
+
+<div class="panel">
+
+    <h2>Upload Game</h2>
+
+    <input
+        type="text"
+        class="input"
+        id="gameName"
+        placeholder="Game Name"
+    >
+
+    <input
+        type="text"
+        class="input"
+        id="gameDescription"
+        placeholder="Game Description"
+    >
+
+    <input
+        type="text"
+        class="input"
+        id="gameThumbnail"
+        placeholder="Thumbnail Image URL"
+    >
+
+    <textarea
+        class="textarea"
+        id="gameHTMLCode"
+        placeholder="Paste Full HTML Game Code Here"
+    ></textarea>
+
+    <button
+        class="btn"
+        id="uploadBtn"
+    >
+        Upload Game
+    </button>
+
+</div>
+
+<!-- ====================================== -->
+<!-- GAMES -->
+<!-- ====================================== -->
+
+<div class="games-list" id="gamesList"></div>
+
+<!-- ====================================== -->
+<!-- FIREBASE -->
+<!-- ====================================== -->
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+import {
+    getDatabase,
+    ref,
+    push,
+    set,
+    onValue,
+    remove,
+    update
+}
+from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+/* ====================================== */
+/* FIREBASE */
+/* ====================================== */
+
+const firebaseConfig = {
+
+    apiKey: "AIzaSyApNAbpEzQJsPfQBxGiZ5KtJacuu95Pofc",
+
+    authDomain: "dhnbvhnb-a1cad.firebaseapp.com",
+
+    databaseURL: "https://dhnbvhnb-a1cad-default-rtdb.firebaseio.com",
+
+    projectId: "dhnbvhnb-a1cad",
+
+    storageBucket: "dhnbvhnb-a1cad.firebasestorage.app",
+
+    messagingSenderId: "958074237158",
+
+    appId: "1:958074237158:web:357a79dd34d3a02d680b27",
+
+    measurementId: "G-MP2YDHD0YD"
+
+};
+
+const app =
+    initializeApp(firebaseConfig);
+
+const db =
+    getDatabase(app);
+
+/* ====================================== */
+/* UPLOAD */
+/* ====================================== */
+
+document.getElementById("uploadBtn")
+.onclick = async ()=>{
+
+    const gameName =
+        document.getElementById("gameName").value;
+
+    const gameDescription =
+        document.getElementById("gameDescription").value;
+
+    const gameThumbnail =
+        document.getElementById("gameThumbnail").value;
+
+    const gameHTMLCode =
+        document.getElementById("gameHTMLCode").value;
+
+    if(
+        !gameName ||
+        !gameDescription ||
+        !gameThumbnail ||
+        !gameHTMLCode
+    ){
+
+        alert("Fill all fields");
+
+        return;
+
+    }
+
+    const gameRef =
+        push(ref(db,"games"));
+
+    await set(gameRef,{
+
+        name:gameName,
+
+        description:gameDescription,
+
+        thumbnail:gameThumbnail,
+
+        htmlCode:gameHTMLCode,
+
+        createdAt:Date.now()
+
+    });
+
+    alert("Game Uploaded");
+
+};
+
+/* ====================================== */
+/* LOAD GAMES */
+/* ====================================== */
+
+const gamesList =
+    document.getElementById("gamesList");
+
+onValue(ref(db,"games"),snapshot=>{
+
+    const games =
+        snapshot.val();
+
+    gamesList.innerHTML = "";
+
+    if(!games){
+
+        return;
+
+    }
+
+    Object.keys(games).forEach(key=>{
+
+        const game =
+            games[key];
+
+        const box =
+            document.createElement("div");
+
+        box.className =
+            "game-box";
+
+        box.innerHTML = `
+
+            <img src="${game.thumbnail}">
+
+            <h3>${game.name}</h3>
+
+            <p>${game.description}</p>
+
+            <div class="action-row">
+
+                <button class="edit-btn">
+                    Edit
+                </button>
+
+                <button class="delete-btn">
+                    Delete
+                </button>
+
+            </div>
+
+        `;
+
+        /* ============================= */
+        /* DELETE */
+        /* ============================= */
+
+        box.querySelector(".delete-btn")
+        .onclick = async ()=>{
+
+            await remove(
+                ref(db,"games/" + key)
+            );
+
+        };
+
+        /* ============================= */
+        /* EDIT */
+        /* ============================= */
+
+        box.querySelector(".edit-btn")
+        .onclick = ()=>{
+
+            const newName =
+                prompt(
+                    "Game Name",
+                    game.name
+                );
+
+            const newDescription =
+                prompt(
+                    "Description",
+                    game.description
+                );
+
+            const newThumbnail =
+                prompt(
+                    "Thumbnail URL",
+                    game.thumbnail
+                );
+
+            const newHTML =
+                prompt(
+                    "HTML Code",
+                    game.htmlCode
+                );
+
+            update(
+                ref(db,"games/" + key),
+                {
+                    name:newName,
+                    description:newDescription,
+                    thumbnail:newThumbnail,
+                    htmlCode:newHTML
+                }
+            );
+
+        };
+
+        gamesList.appendChild(box);
+
+    });
+
+});
+
+</script>
+</body>
+</html>
